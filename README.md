@@ -12,7 +12,7 @@ O ambiente de demonstração inclui dados fictícios e estas credenciais de test
 - Motorista: `carlos` / `1234`
 - PIN do gestor: `1234`
 
-Estas credenciais e a autenticação no browser servem apenas para demonstração; não são um mecanismo seguro de autenticação.
+Estas credenciais estão habilitadas apenas em demo/homolog e a autenticação no browser não é segura. Em `prod`, o login local está bloqueado até à integração com um backend autenticado.
 
 ## Promoção e publicação
 
