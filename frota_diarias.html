@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Frota &amp; Diárias</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --muted: #94a3b8;
+      --text: #f8fafc;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+    .env-demo { background: #0369a1; color: #e0f2fe; }
+    .env-homolog { background: #b45309; color: #fef3c7; }
+    .env-prod { background: #991b1b; color: #fee2e2; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+    button { cursor: pointer; font-weight: 600; background: var(--accent); color: #082f49; border: none; }
+    button.secondary { background: #334155; color: var(--text); }
+    button.danger { background: var(--danger); color: #fff; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tabs button { width: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    .hidden { display: none; }
+    .kpi { font-size: 20px; font-weight: 700; }
+    .alert { color: var(--warn); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 style="margin:0;font-size:20px;">Frota &amp; Diárias</h1>
+        <small id="envMeta" style="color:var(--muted);"></small>
+      </div>
+      <div class="row" style="align-items:center;">
+        <span id="envBadge" class="badge env-demo">TESTE / DEMO</span>
+        <select id="envSelect" style="width:auto;">
+          <option value="demo">demo</option>
+          <option value="homolog">homolog</option>
+          <option value="prod">prod</option>
+        </select>
+        <button id="btnLogout" class="secondary hidden" style="width:auto;">Sair</button>
+      </div>
+    </header>
+
+    <section id="loginView" class="card">
+      <div class="tabs">
+        <button id="tabLoginDriver">Motorista</button>
+        <button id="tabLoginManager" class="secondary">Gestor</button>
+      </div>
+      <form id="driverLoginForm" class="grid">
+        <div><label for="drvUser">Utilizador</label><input id="drvUser" placeholder="joao" autocomplete="username" /></div>
+        <div><label for="drvPass">Senha</label><input id="drvPass" type="password" placeholder="1234" autocomplete="current-password" /></div>
+        <div style="align-self:end;"><button id="btnDriverLogin" type="submit">Entrar como Motorista</button></div>
+      </form>
+      <form id="managerLoginForm" class="grid hidden">
+        <div><label for="mgrPin">PIN do Gestor</label><input id="mgrPin" type="password" placeholder="1234" autocomplete="current-password" /></div>
+        <div style="align-self:end;"><button id="btnManagerLogin" type="submit">Entrar como Gestor</button></div>
+      </form>
+      <p id="loginMsg" class="alert" style="margin-bottom:0;"></p>
+    </section>
+
+    <section id="driverView" class="hidden">
+      <div class="card">
+        <h2 id="driverGreeting" style="margin-top:0;"></h2>
+        <div class="grid">
+          <div><label>Data</label><input id="turnoData" type="date" /></div>
+          <div><label>Veículo (Placa)</label><input id="turnoPlaca" placeholder="ABC-1D23" /></div>
+          <div><label>KM Inicial</label><input id="turnoKmIni" type="number" /></div>
+          <div><label>KM Final</label><input id="turnoKmFim" type="number" /></div>
+          <div><label>Diária Base (R$)</label><input id="turnoDiaria" type="number" value="180" /></div>
+          <div><label>Extras / Ajuda (R$)</label><input id="turnoExtra" type="number" value="0" /></div>
+          <div><label>Adiantamento (R$)</label><input id="turnoAdiant" type="number" value="0" /></div>
+        </div>
+        <p id="turnoPreview" style="color:var(--muted);"></p>
+        <button id="btnSaveTurno">Registar Turno</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Abastecimento</h3>
+        <div class="grid">
+          <div><label>Litros</label><input id="fuelLitros" type="number" step="0.01" /></div>
+          <div><label>Valor Total (R$)</label><input id="fuelValor" type="number" step="0.01" /></div>
+          <div><label>KM Odómetro</label><input id="fuelKm" type="number" /></div>
+        </div>
+        <button id="btnSaveFuel" style="margin-top:10px;">Registar Abastecimento</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Os Meus Lançamentos</h3>
+        <table>
+          <thead><tr><th>Tipo</th><th>Data</th><th>Detalhes</th><th>Valor</th></tr></thead>
+          <tbody id="driverTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="managerView" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Espelhamento Google Sheets</h3>
+        <div class="grid">
+          <div><label for="appsScriptUrl">URL do Web App</label><input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="url" /></div>
+          <div><label for="appsScriptToken">Token da sessão</label><input id="appsScriptToken" type="password" autocomplete="off" /></div>
+          <div style="align-self:end;"><button id="btnSaveSync" type="button">Ativar nesta sessão</button></div>
+        </div>
+        <p id="syncMsg" class="alert" role="status" aria-live="polite">Sem sincronização configurada.</p>
+        <small style="color:var(--muted);">O token fica apenas nesta sessão do navegador. O pedido enviado pelo browser não permite confirmar a resposta do Apps Script; confirme os dados na folha.</small>
+      </div>
+      <div class="grid" style="margin-bottom:14px;">
+        <div class="card"><div style="color:var(--muted);font-size:12px;">Turnos</div><div id="kpiTurnos" class="kpi">0</div></div>
+        <div class="card"><div style="color:var(--muted);font-size:12px;">Líquido Previsto</div><div id="kpiLiquido" class="kpi">R$ 0</div></div>
+        <div class="card"><div style="color:var(--muted);font-size:12px;">Combustível</div><div id="kpiFuel" class="kpi">R$ 0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:12px;">
+          <button id="btnExportCsv" style="width:auto;">Exportar CSV</button>
+          <button id="btnExportJson" class="secondary" style="width:auto;">Exportar JSON</button>
+          <button id="btnClearEnv" class="danger" style="width:auto;">Limpar Ambiente</button>
+        </div>
+        <table>
+          <thead><tr><th>Tipo</th><th>Utilizador</th><th>Data</th><th>Detalhes</th><th>Valor</th></tr></thead>
+          <tbody id="managerTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function detectarAmbiente() {
+      const params = new URLSearchParams(window.location.search);
+      const queryEnv = (params.get("env") || "").toLowerCase();
+      if (["demo", "homolog", "prod"].includes(queryEnv)) return queryEnv;
+      const pathSegments = window.location.pathname.toLowerCase().split("/").filter(Boolean);
+      if (pathSegments.includes("prod")) return "prod";
+      if (pathSegments.includes("homolog")) return "homolog";
+      if (pathSegments.includes("demo")) return "demo";
+      return "demo";
+    }
+
+    const ENV_CONFIG = {
+      demo: { label: "TESTE / DEMO", prefix: "demo_", css: "env-demo" },
+      homolog: { label: "HOMOLOGAÇÃO", prefix: "hml_", css: "env-homolog" },
+      prod: { label: "PRODUÇÃO", prefix: "prod_", css: "env-prod" }
+    };
+
+    const env = detectarAmbiente();
+    const cfg = ENV_CONFIG[env];
+    const STORAGE_KEY = `frota_diarias_${cfg.prefix}v1`;
+    const SYNC_SETTINGS_KEY = `frota_diarias_${cfg.prefix}sync`;
+    const defaultUsers = env === "prod" ? {} : {
+      joao: { pass: "1234", nome: "João Silva" },
+      carlos: { pass: "1234", nome: "Carlos Souza" }
+    };
+    const MANAGER_PIN = env === "prod" ? "" : "1234";
+    let state = loadState();
+    let session = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      if (env === "demo") {
+        return {
+          entries: [
+            { type: "TURNO", user: "joao", nome: "João Silva", date: "2026-12-20", details: "ABC-1D23 · 142 km", value: 210 },
+            { type: "COMBUSTÍVEL", user: "carlos", nome: "Carlos Souza", date: "2026-12-19", details: "48 L (R$ 6.10/L) · KM 36580", value: 292.80 }
+          ]
+        };
+      }
+      return { entries: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function initEnvUI() {
+      const badge = document.getElementById("envBadge");
+      badge.textContent = cfg.label;
+      badge.className = `badge ${cfg.css}`;
+      document.getElementById("envSelect").value = env;
+      document.getElementById("envMeta").textContent = `Prefixo: ${cfg.prefix} · Chave: ${STORAGE_KEY}`;
+      document.getElementById("turnoData").value = new Date().toISOString().slice(0, 10);
+      if (env === "prod") {
+        document.getElementById("loginMsg").textContent = "Autenticação local desativada em produção. Configure um backend autenticado antes de operar.";
+        document.getElementById("btnDriverLogin").disabled = true;
+        document.getElementById("btnManagerLogin").disabled = true;
+      }
+    }
+
+    function updatePreview() {
+      const kmIni = Number(document.getElementById("turnoKmIni").value || 0);
+      const kmFim = Number(document.getElementById("turnoKmFim").value || 0);
+      const diaria = Number(document.getElementById("turnoDiaria").value || 0);
+      const extra = Number(document.getElementById("turnoExtra").value || 0);
+      const adiant = Number(document.getElementById("turnoAdiant").value || 0);
+      const km = Math.max(0, kmFim - kmIni);
+      const liq = diaria + extra - adiant;
+      document.getElementById("turnoPreview").textContent = `KM rodados: ${km} km · Total líquido previsto: R$ ${liq.toFixed(2)}`;
+    }
+
+    ["turnoKmIni", "turnoKmFim", "turnoDiaria", "turnoExtra", "turnoAdiant"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updatePreview);
+    });
+
+    document.getElementById("envSelect").addEventListener("change", (e) => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("env", e.target.value);
+      window.location.href = url.toString();
+    });
+
+    document.getElementById("tabLoginDriver").addEventListener("click", () => {
+      document.getElementById("driverLoginForm").classList.remove("hidden");
+      document.getElementById("managerLoginForm").classList.add("hidden");
+      document.getElementById("tabLoginDriver").classList.remove("secondary");
+      document.getElementById("tabLoginManager").classList.add("secondary");
+    });
+
+    document.getElementById("tabLoginManager").addEventListener("click", () => {
+      document.getElementById("managerLoginForm").classList.remove("hidden");
+      document.getElementById("driverLoginForm").classList.add("hidden");
+      document.getElementById("tabLoginManager").classList.remove("secondary");
+      document.getElementById("tabLoginDriver").classList.add("secondary");
+    });
+
+    document.getElementById("driverLoginForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const u = document.getElementById("drvUser").value.trim().toLowerCase();
+      const p = document.getElementById("drvPass").value;
+      if (!defaultUsers[u] || defaultUsers[u].pass !== p) {
+        document.getElementById("loginMsg").textContent = "Credenciais inválidas.";
+        return;
+      }
+      session = { role: "driver", user: u, nome: defaultUsers[u].nome };
+      render();
+    });
+
+    document.getElementById("managerLoginForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (document.getElementById("mgrPin").value !== MANAGER_PIN) {
+        document.getElementById("loginMsg").textContent = "PIN inválido.";
+        return;
+      }
+      session = { role: "manager", user: "gestor", nome: "Gestor" };
+      render();
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      session = null;
+      document.getElementById("loginMsg").textContent = "";
+      render();
+    });
+
+    document.getElementById("btnSaveTurno").addEventListener("click", () => {
+      const data = document.getElementById("turnoData").value;
+      const placa = document.getElementById("turnoPlaca").value.trim().toUpperCase() || "SEM-PLACA";
+      const kmIni = Number(document.getElementById("turnoKmIni").value || 0);
+      const kmFim = Number(document.getElementById("turnoKmFim").value || 0);
+      const diaria = Number(document.getElementById("turnoDiaria").value || 0);
+      const extra = Number(document.getElementById("turnoExtra").value || 0);
+      const adiant = Number(document.getElementById("turnoAdiant").value || 0);
+      if (!data || kmFim < kmIni) {
+        alert("Informe uma data válida e um KM final igual ou superior ao inicial.");
+        return;
+      }
+      const entry = {
+        type: "TURNO",
+        user: session.user,
+        nome: session.nome,
+        date: data,
+        details: `${placa} · ${kmFim - kmIni} km`,
+        value: diaria + extra - adiant
+      };
+      state.entries.unshift(entry);
+      saveState();
+      mirrorEntry(entry);
+      render();
+    });
+
+    document.getElementById("btnSaveFuel").addEventListener("click", () => {
+      const litros = Number(document.getElementById("fuelLitros").value || 0);
+      const valor = Number(document.getElementById("fuelValor").value || 0);
+      const km = Number(document.getElementById("fuelKm").value || 0);
+      if (litros <= 0 || valor < 0 || km < 0) {
+        alert("Informe litros e valores válidos.");
+        return;
+      }
+      const precoL = (valor / litros).toFixed(2);
+      const entry = {
+        type: "COMBUSTÍVEL",
+        user: session.user,
+        nome: session.nome,
+        date: new Date().toISOString().slice(0, 10),
+        details: `${litros} L (R$ ${precoL}/L) · KM ${km}`,
+        value: valor
+      };
+      state.entries.unshift(entry);
+      saveState();
+      mirrorEntry(entry);
+      render();
+    });
+
+    document.getElementById("btnSaveSync").addEventListener("click", () => {
+      const urlField = document.getElementById("appsScriptUrl");
+      const tokenField = document.getElementById("appsScriptToken");
+      let url;
+      try {
+        url = new URL(urlField.value);
+      } catch (_) {
+        document.getElementById("syncMsg").textContent = "Indique um URL válido do Web App.";
+        return;
+      }
+      if (url.protocol !== "https:" || url.hostname !== "script.google.com" || !tokenField.value.trim()) {
+        document.getElementById("syncMsg").textContent = "Use um URL HTTPS do Google Apps Script e indique o token.";
+        return;
+      }
+      sessionStorage.setItem(SYNC_SETTINGS_KEY, JSON.stringify({
+        url: url.toString(),
+        token: tokenField.value.trim()
+      }));
+      document.getElementById("syncMsg").textContent = "Sincronização ativada para esta sessão. Confirme os próximos lançamentos na folha.";
+      tokenField.value = "";
+    });
+
+    function mirrorEntry(entry) {
+      const rawSettings = sessionStorage.getItem(SYNC_SETTINGS_KEY);
+      if (!rawSettings) return;
+      const settings = JSON.parse(rawSettings);
+      const payload = {
+        token: settings.token,
+        env,
+        prefix: cfg.prefix,
+        type: entry.type,
+        user: entry.user,
+        name: entry.nome,
+        date: entry.date,
+        details: entry.details,
+        value: entry.value
+      };
+      fetch(settings.url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify(payload)
+      }).then(() => {
+        document.getElementById("syncMsg").textContent = "Pedido enviado; confirme se foi gravado na folha.";
+      }).catch(() => {
+        document.getElementById("syncMsg").textContent = "Falha ao enviar o pedido de sincronização. O lançamento permanece guardado neste navegador.";
+      });
+    }
+
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      const header = ["ambiente", "tipo", "utilizador", "nome", "data", "detalhes", "valor"];
+      const rows = state.entries.map(e => [env, e.type, e.user, e.nome, e.date, e.details, e.value]);
+      const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${cfg.prefix}frota_diarias.csv`;
+      a.click();
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ env, entries: state.entries }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${cfg.prefix}frota_diarias.json`;
+      a.click();
+    });
+
+    document.getElementById("btnClearEnv").addEventListener("click", () => {
+      if (env === "prod") {
+        const first = prompt("Ambiente de PRODUÇÃO. Escreva LIMPAR para confirmar:");
+        if (first !== "LIMPAR") return;
+        const second = prompt("Confirmação final. Escreva APAGAR:");
+        if (second !== "APAGAR") return;
+      } else if (!confirm("Limpar todos os lançamentos deste ambiente?")) {
+        return;
+      }
+      state.entries = [];
+      saveState();
+      render();
+    });
+
+    function render() {
+      const isLogged = Boolean(session);
+      document.getElementById("loginView").classList.toggle("hidden", isLogged);
+      document.getElementById("btnLogout").classList.toggle("hidden", !isLogged);
+      document.getElementById("driverView").classList.toggle("hidden", !session || session.role !== "driver");
+      document.getElementById("managerView").classList.toggle("hidden", !session || session.role !== "manager");
+      if (!session) return;
+
+      if (session.role === "driver") {
+        document.getElementById("driverGreeting").textContent = `Olá, ${session.nome}`;
+        const mine = state.entries.filter(e => e.user === session.user);
+        document.getElementById("driverTable").innerHTML = mine.map(e =>
+          `<tr><td>${escapeHtml(e.type)}</td><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.details)}</td><td>R$ ${Number(e.value).toFixed(2)}</td></tr>`
+        ).join("");
+      } else {
+        const syncSettings = sessionStorage.getItem(SYNC_SETTINGS_KEY);
+        if (syncSettings) {
+          document.getElementById("appsScriptUrl").value = JSON.parse(syncSettings).url;
+          document.getElementById("syncMsg").textContent = "Sincronização ativada nesta sessão.";
+        }
+        const turnos = state.entries.filter(e => e.type === "TURNO");
+        const fuels = state.entries.filter(e => e.type === "COMBUSTÍVEL");
+        const sumLiq = turnos.reduce((acc, e) => acc + Number(e.value || 0), 0);
+        const sumFuel = fuels.reduce((acc, e) => acc + Number(e.value || 0), 0);
+        document.getElementById("kpiTurnos").textContent = turnos.length;
+        document.getElementById("kpiLiquido").textContent = `R$ ${sumLiq.toFixed(2)}`;
+        document.getElementById("kpiFuel").textContent = `R$ ${sumFuel.toFixed(2)}`;
+        document.getElementById("managerTable").innerHTML = state.entries.map(e =>
+          `<tr><td>${escapeHtml(e.type)}</td><td>${escapeHtml(e.nome)}</td><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.details)}</td><td>R$ ${Number(e.value).toFixed(2)}</td></tr>`
+        ).join("");
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    initEnvUI();
+    updatePreview();
+    render();
+  </script>
+</body>
+</html>

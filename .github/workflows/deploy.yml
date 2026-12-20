@@ -1,0 +1,52 @@
+name: Deploy Frota & Diárias
+
+on:
+  push:
+    branches:
+      - main
+      - homolog
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar ambientes
+        run: |
+          mkdir -p dist/demo dist/homolog dist/prod
+          cp frota_diarias.html dist/demo/index.html
+          cp frota_diarias.html dist/homolog/index.html
+          cp frota_diarias.html dist/prod/index.html
+          cat > dist/index.html <<'EOF'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>Frota &amp; Diárias</title>
+          <meta http-equiv="refresh" content="0; url=demo/">
+          <p><a href="demo/">Abrir demonstração</a></p>
+          EOF
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
