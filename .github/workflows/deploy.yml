@@ -25,11 +25,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Gerar ambientes
         run: |
-          mkdir -p dist/demo dist/homolog dist/prod
+          mkdir -p dist/demo dist/homolog dist/prod dist/site/demo
           cp frota_diarias.html dist/demo/index.html
           cp frota_diarias.html dist/homolog/index.html
           cp frota_diarias.html dist/prod/index.html
-          cat > dist/index.html <<'EOF'
+          cp dist/demo/index.html dist/site/demo/index.html
+          cat > dist/site/index.html <<'EOF'
           <!doctype html>
           <meta charset="utf-8">
           <title>Frota &amp; Diárias</title>
@@ -38,7 +39,7 @@ jobs:
           EOF
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: dist/site
 
   deploy:
     needs: build

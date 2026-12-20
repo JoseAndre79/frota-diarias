@@ -20,9 +20,9 @@ Estas credenciais estão habilitadas apenas em demo/homolog e a autenticação n
 2. Promover as alterações de `main` para a branch `homolog` através de pull request e validar com `?env=homolog`.
 3. Promover a versão aprovada para produção criando uma tag `v*` (por exemplo, `v1.0.0`) sobre o commit aprovado.
 
-O workflow `.github/workflows/deploy.yml` é acionado em `main`, `homolog` e tags `v*`. Em cada execução, copia `frota_diarias.html` para `dist/demo/index.html`, `dist/homolog/index.html` e `dist/prod/index.html` e publica o artefacto em GitHub Pages. O ambiente escolhido pela aplicação continua isolado por URL; o workflow não insere tokens nem credenciais no HTML.
+O workflow `.github/workflows/deploy.yml` é acionado em `main`, `homolog` e tags `v*`. Em cada execução, copia `frota_diarias.html` para `dist/demo/index.html`, `dist/homolog/index.html` e `dist/prod/index.html`. Apenas `dist/site` (o índice e a demo) é enviado ao GitHub Pages; as pastas de homologação e produção não são publicadas. O workflow não insere tokens nem credenciais no HTML.
 
-Ative GitHub Pages nas definições do repositório, selecionando GitHub Actions como origem. Em repositórios privados, confirme que o plano/organização permite GitHub Pages privado. Se não estiver disponível, publique a demonstração num alojamento estático separado e não exponha homologação ou produção publicamente.
+Ative GitHub Pages nas definições do repositório, selecionando GitHub Actions como origem. Só a demo será publicada, mesmo quando o workflow for executado a partir de `homolog` ou de uma tag. Em repositórios privados, confirme que o plano/organização permite GitHub Pages privado. Não exponha homologação ou produção publicamente.
 
 ## Espelhamento opcional no Google Sheets
 
